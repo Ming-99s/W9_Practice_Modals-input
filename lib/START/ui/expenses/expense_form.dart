@@ -15,7 +15,25 @@ class _ExpenseFormState extends State<ExpenseForm> {
   final _titleController = TextEditingController();
   final _amountController = TextEditingController();
   Category selectedCategory = Category.work;
-  
+  DateTime? _selectedDate;
+
+  void _presentDatePicker() async {
+  final now = DateTime.now();
+
+  final pickedDate = await showDatePicker(
+    context: context,
+    initialDate: now,
+    firstDate: DateTime(now.year - 1),
+    lastDate: DateTime(now.year + 1),
+  );
+
+  if (pickedDate == null) return;
+
+  setState(() {
+    _selectedDate = pickedDate;
+  });
+}
+
 
   void cancel() {
     Navigator.pop(context);
@@ -25,7 +43,7 @@ class _ExpenseFormState extends State<ExpenseForm> {
     final title = _titleController.text.trim();
     final amountText = _amountController.text.trim();
 
-    if (title.isEmpty || amountText.isEmpty) {
+    if (title.isEmpty || amountText.isEmpty || _selectedDate == null) {
       _showAlert("Please fill in all fields.");
       return;
     }
@@ -39,6 +57,7 @@ class _ExpenseFormState extends State<ExpenseForm> {
 
     widget.callback(
       Expense(
+        date: _selectedDate!,
         title: title,
         amount: amount,
         category: selectedCategory
@@ -108,6 +127,23 @@ class _ExpenseFormState extends State<ExpenseForm> {
               });
             }
           ),
+          Row(
+  children: [
+    Expanded(
+      child: Text(
+        _selectedDate == null
+            ? 'No date selected'
+            : MaterialLocalizations.of(context)
+                .formatMediumDate(_selectedDate!),
+      ),
+    ),
+    TextButton(
+      onPressed: _presentDatePicker,
+      child: const Text('Choose Date'),
+    ),
+  ],
+),
+
           
 
           const SizedBox(height: 20),

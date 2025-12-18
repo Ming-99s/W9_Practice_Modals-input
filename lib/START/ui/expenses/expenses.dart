@@ -1,30 +1,65 @@
 import 'package:flutter/material.dart';
 import '../../models/expense.dart';
+import 'package:intl/intl.dart';
 
-class ExpensesView extends StatelessWidget {
+class ExpensesView extends StatefulWidget {
   final List<Expense> expenses ;
   const ExpensesView({super.key ,required this.expenses});
 
-  
+  @override
+  State<ExpensesView> createState() => _ExpensesViewState();
+}
+
+class _ExpensesViewState extends State<ExpensesView> {
   @override
   Widget build(BuildContext context) {
-    return ListView.builder(
-      itemCount: expenses.length,
+
+     Widget body = Center(child: Text('No Expenses found.Start adding some!'),);
+
+    if(widget.expenses.isNotEmpty){
+      body = ListView.builder(
+      itemCount: widget.expenses.length,
       itemBuilder: (context, index) {
+      final expanse = widget.expenses[index];
       return Dismissible(
-        key: ValueKey(), 
-        child: ExpenseItem(expense: expenses[index]),
+        key: ValueKey(expanse.id), 
+        direction:DismissDirection.endToStart ,
+        onDismissed: (direction){
+        final deletedExpense = widget.expenses[index];
+
+        setState(() {
+          widget.expenses.removeAt(index);
+        });
+        ScaffoldMessenger.of(context).showSnackBar(
+              SnackBar(
+                content: const Text('Expense deleted'),
+                action: SnackBarAction(
+                  label: 'Undo',
+                  onPressed: () {
+                    setState(() {
+                      widget.expenses.insert(index, deletedExpense);
+                    });
+                  },
+                ),
+                duration: const Duration(seconds: 3),
+              ),
+            );
+        },
+        child: ExpenseItem(expense: widget.expenses[index])
 
       );
       }
     );
+
+    }
+    return body;
   }
 }
 
 class ExpenseItem extends StatelessWidget {
   final Expense expense;
   const ExpenseItem({super.key, required this.expense});
-
+  
 
   IconData get expenseIcon {
     switch (expense.category) {
@@ -39,9 +74,9 @@ class ExpenseItem extends StatelessWidget {
     }
   }
 
-  // String get expenseDate {
-  //   return "11/54/25";
-  // }
+String get expenseDate {
+  return DateFormat.yMMMd().format(expense.date);
+}
 
   @override
   Widget build(BuildContext context) {
@@ -68,7 +103,7 @@ class ExpenseItem extends StatelessWidget {
                 child: Icon(expenseIcon),
               ), 
               
-              // Text(expenseDate)
+              Text(expenseDate)
               ]),
             ],
           ),

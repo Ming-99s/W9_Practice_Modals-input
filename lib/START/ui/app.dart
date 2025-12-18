@@ -20,13 +20,13 @@ List<Expense> expense = [
       Expense(
       title: 'Flutter Course',
       amount: 19.99,
-      // date: DateTime.now(),
+      date: DateTime.now(),
       category: Category.work,
     ),
     Expense(
       title: 'Cinema',
       amount: 15.69,
-      // date: DateTime.now(),
+      date: DateTime.now(),
       category: Category.leisure,
     ),
 ];
@@ -34,7 +34,7 @@ List<Expense> expense = [
   void createNewExpand(Expense ex){
     setState(() {     
       expense.add(
-        Expense(title: ex.title, amount: ex.amount , category: ex.category)
+        Expense(title: ex.title, amount: ex.amount , category: ex.category ,date: ex.date)
       );
     });
   }
